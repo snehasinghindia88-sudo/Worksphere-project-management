@@ -1,0 +1,147 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6fb;
+  color: #20243a;
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 240px;
+  background: #20243a;
+  color: white;
+  padding: 30px 20px;
+}
+
+.sidebar h2 {
+  color: #8b9cff;
+  margin-bottom: 45px;
+  font-size: 25px;
+}
+
+.sidebar nav p {
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #c5c9d8;
+}
+
+.sidebar nav p:hover,
+.sidebar nav .active {
+  background: #39436b;
+  color: white;
+}
+
+.main-content {
+  flex: 1;
+  padding: 40px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 35px;
+}
+
+header h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+header p {
+  color: #777e91;
+}
+
+button {
+  background: #5969e8;
+  color: white;
+  border: none;
+  padding: 13px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #4353cf;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  margin-bottom: 40px;
+}
+
+.card {
+  background: white;
+  padding: 28px;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+}
+
+.card h3 {
+  color: #777e91;
+  font-size: 15px;
+  margin-bottom: 18px;
+}
+
+.card h2 {
+  font-size: 32px;
+  color: #5969e8;
+}
+
+.projects {
+  background: white;
+  padding: 28px;
+  border-radius: 12px;
+}
+
+.projects > h2 {
+  margin-bottom: 22px;
+}
+
+.project-card {
+  border: 1px solid #e9ebf2;
+  padding: 20px;
+  border-radius: 9px;
+  margin-bottom: 15px;
+}
+
+.project-card p {
+  color: #777e91;
+  margin-top: 10px;
+}
+
+@media (max-width: 750px) {
+  .sidebar {
+    width: 150px;
+    padding: 20px 10px;
+  }
+
+  .main-content {
+    padding: 20px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  header {
+    align-items: flex-start;
+    gap: 15px;
+    flex-direction: column;
+  }
+}
