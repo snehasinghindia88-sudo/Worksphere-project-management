@@ -4,7 +4,7 @@ WorkSphere is a full-stack project management application designed to help users
 
 ## Live Demo
 
-- **Frontend:** https://worksphere-frontend-delta.vercel.app
+- **Frontend:** https://worksphere-project-management.vercel.app
 - **Backend:** https://worksphere-project-management.onrender.com
 - **GitHub Repository:** https://github.com/snehasinghindia88-sudo/Worksphere-project-management
 
@@ -19,6 +19,7 @@ WorkSphere is a full-stack project management application designed to help users
 - Team Member Management
 - MySQL Database Integration
 - RESTful API Architecture
+- Project and Task CRUD Operations
 
 ## Technology Stack
 
@@ -27,7 +28,8 @@ WorkSphere is a full-stack project management application designed to help users
 | Frontend | React.js, Vite, CSS |
 | Backend | Java, Spring Boot |
 | Security | Spring Security, JWT |
-| Database | MySQL |
+| Database | MySQL (TiDB Cloud for deployment) |
+| ORM | Spring Data JPA |
 | Build Tool | Maven |
 | Version Control | Git, GitHub |
 | Deployment | Vercel, Render |
@@ -49,7 +51,8 @@ WorkSphere/
 │       │       ├── project/
 │       │       ├── repository/
 │       │       ├── service/
-│       │       └── task/
+│       │       ├── task/
+│       │       └── team/
 │       └── pom.xml
 ├── frontend/
 │   ├── src/
@@ -62,28 +65,59 @@ WorkSphere/
 
 ## Database Design – ER Diagram
 
-The following is a conceptual overview of the main application entities.
+The following ER diagram represents the database entities and relationships implemented in the application.
 
 ```mermaid
 erDiagram
-    USER ||--o{ PROJECT : manages
+    USER ||--o{ PROJECT : owns
     PROJECT ||--o{ TASK : contains
-    USER ||--o{ TASK : handles
-    USER ||--o{ TEAM_MEMBER : manages
+    USER o|--o{ TASK : assigned_to
 
     USER {
-        Long id
+        Long userId PK
+        String name
+        String email
+        String password
+        String role
     }
+
     PROJECT {
-        Long id
+        Long projectId PK
+        String projectName
+        String description
+        String status
+        Date startDate
+        Date endDate
+        Long owner_id FK
     }
+
     TASK {
-        Long id
+        Long taskId PK
+        String title
+        String description
+        String status
+        String priority
+        Date dueDate
+        Long project_id FK
+        Long assigned_to FK
     }
+
     TEAM_MEMBER {
-        Long id
+        Long memberId PK
+        String name
+        String email
+        String role
+        String department
     }
 ```
+
+**Database Relationships:**
+
+- One User can own multiple Projects.
+- One Project can contain multiple Tasks.
+- One User can be assigned multiple Tasks.
+- Task assignment to a User is optional.
+- TeamMember is currently an independent entity.
 
 ## Installation and Setup
 
@@ -93,6 +127,7 @@ erDiagram
 - Node.js and npm
 - MySQL Server
 - Git
+- Visual Studio Code (recommended)
 
 ### 1. Clone Repository
 
@@ -109,17 +144,17 @@ Create the MySQL database:
 CREATE DATABASE worksphere_db;
 ```
 
-Configure database credentials using environment variables:
+Configure the database credentials using environment variables:
 
 - `DB_URL`
 - `DB_USERNAME`
 - `DB_PASSWORD`
 
-The application uses Spring JPA to manage database tables.
+The application uses Spring Data JPA to interact with database tables.
 
 ### 3. Run Backend
 
-Open terminal:
+Open a terminal and execute:
 
 ```bash
 cd backend/backend
@@ -132,7 +167,7 @@ Backend runs at:
 
 ### 4. Run Frontend
 
-Open another terminal:
+Open another terminal and execute:
 
 ```bash
 cd frontend
@@ -146,39 +181,76 @@ Frontend runs at:
 
 ## API Endpoints
 
+### Authentication APIs
+
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/auth/register` | Register user |
-| POST | `/api/auth/login` | User login |
-| GET | `/api/projects` | Get projects |
-| POST | `/api/projects` | Create project |
-| GET | `/api/tasks` | Get tasks |
-| POST | `/api/tasks` | Create task |
-| PUT | `/api/tasks/{id}` | Update task |
-| GET | `/api/team` | Get team members |
-| POST | `/api/team` | Add team member |
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Login and generate JWT token |
 
-Project and task APIs also support their implemented update/delete operations.
+### User APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/users` | Create a user |
+| GET | `/api/users` | Get all users |
+
+### Project APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/projects` | Create a project |
+| GET | `/api/projects` | Get all projects |
+| GET | `/api/projects/{id}` | Get project by ID |
+| PUT | `/api/projects/{id}` | Update a project |
+| DELETE | `/api/projects/{id}` | Delete a project |
+
+### Task APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/tasks` | Create a task |
+| GET | `/api/tasks` | Get all tasks |
+| GET | `/api/tasks/{id}` | Get task by ID |
+| PUT | `/api/tasks/{id}` | Update a task |
+| DELETE | `/api/tasks/{id}` | Delete a task |
+
+### Team Member APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/team` | Add a team member |
+| GET | `/api/team` | Get all team members |
+| GET | `/api/team/{id}` | Get team member by ID |
+| PUT | `/api/team/{id}` | Update a team member |
+| DELETE | `/api/team/{id}` | Delete a team member |
+
+### General API
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Backend welcome and health-check message |
 
 ## Security
 
-- Spring Security
-- JWT token-based authentication
-- Password hashing using BCrypt
-- Protected REST API endpoints
-
-## Future Enhancements
-
-- Advanced reporting and analytics
-- Role-based access control improvements
-- Enhanced project and task management
-- Team collaboration features
+- Spring Security for API security.
+- JWT (JSON Web Token) based authentication.
+- Password hashing using BCrypt.
+- Protected REST API endpoints.
+- Authentication required for protected resources.
 
 ## Deployment
 
-- Frontend deployed using Vercel.
-- Backend deployed using Render.
-- MySQL database hosted on TiDB Cloud.
+- **Frontend:** Deployed using Vercel.
+- **Backend:** Deployed using Render.
+- **Database:** Hosted on TiDB Cloud.
+
+## Future Enhancements
+
+- Advanced reporting and analytics.
+- Improved role-based access control.
+- Enhanced project and task management.
+- Additional team collaboration features.
 
 ## Author
 
