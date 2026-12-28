@@ -15,6 +15,9 @@ public record RegisterRequest(
 
         @NotBlank(message = "Password is required")
         @Size(min = 8, message = "Password must contain at least 8 characters")
-        String password
+        String password,
+
+        @NotBlank(message = "Role is required")
+        String role
 
 ) {}

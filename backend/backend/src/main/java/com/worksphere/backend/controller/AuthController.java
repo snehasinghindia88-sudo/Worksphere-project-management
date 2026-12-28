@@ -50,8 +50,21 @@ public class AuthController {
         user.setEmail(request.email());
         user.setPassword(request.password());
 
-        // New registrations get Employee role by default.
-        user.setRole("EMPLOYEE");
+        String selectedRole = request.role();
+
+if (!java.util.Arrays.asList(
+        "TEAM_MEMBER",
+        "PROJECT_MANAGER",
+        "DEVELOPER",
+        "DESIGNER"
+).contains(selectedRole)) {
+    throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST,
+            "Invalid role selected"
+    );
+}
+
+user.setRole(selectedRole);
 
         User savedUser = userService.createUser(user);
 

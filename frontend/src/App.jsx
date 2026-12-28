@@ -65,6 +65,7 @@ function App() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [role, setRole] = useState('TEAM_MEMBER')
 
   const [projectName, setProjectName] = useState('')
   const [projectDescription, setProjectDescription] = useState('')
@@ -105,7 +106,7 @@ function App() {
 
       const body = authMode === 'login'
         ? { email, password }
-        : { name, email, password }
+        : { name, email, password, role }
 
       const result = await apiRequest(path, 'POST', body)
 
@@ -377,7 +378,21 @@ if (showLanding && !token) {
                 required
               />
             )}
-
+            {authMode === 'register' && (
+  <>
+    <label>💼 Select Your Role</label>
+    <select
+  value={role}
+  onChange={e => setRole(e.target.value)}
+  required
+>
+  <option value="TEAM_MEMBER">Team Member</option>
+  <option value="PROJECT_MANAGER">Project Manager</option>
+  <option value="DEVELOPER">Developer</option>
+  <option value="DESIGNER">Designer</option>
+</select>
+  </>
+)}
             <input
               type="email"
               placeholder="📧 Email Address"
