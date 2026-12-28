@@ -60,6 +60,7 @@ function App() {
   const [projects, setProjects] = useState([])
   const [tasks, setTasks] = useState([])
   const [members, setMembers] = useState([])
+  const [employees, setEmployees] = useState([])
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -69,23 +70,43 @@ function App() {
   const [projectDescription, setProjectDescription] = useState('')
   const [taskTitle, setTaskTitle] = useState('')
   const [taskProject, setTaskProject] = useState('')
+  const [assignedEmployee, setAssignedEmployee] = useState('')
   const [priority, setPriority] = useState('MEDIUM')
   const [memberName, setMemberName] = useState('')
   const [memberEmail, setMemberEmail] = useState('')
   const [memberRole, setMemberRole] = useState('Developer')
   const [memberDepartment, setMemberDepartment] = useState('Engineering')
 
-  async function loadData(currentToken = token) {
-    const [projectData, taskData, memberData] = await Promise.all([
-      apiRequest('/api/projects', 'GET', null, currentToken),
-      apiRequest('/api/tasks', 'GET', null, currentToken),
-      apiRequest('/api/team', 'GET', null, currentToken)
-    ])
+  
+async function loadData(currentToken = token, currentUser = user) {
+  const isEmployee = currentUser?.role?.toUpperCase() === 'EMPLOYEE'
 
-    setProjects(Array.isArray(projectData) ? projectData : [])
-    setTasks(Array.isArray(taskData) ? taskData : [])
-    setMembers(Array.isArray(memberData) ? memberData : [])
-  }
+const isManagerOrAdmin = ['ADMIN', 'MANAGER'].includes(
+  currentUser?.role?.toUpperCase()
+)
+
+const [projectData, taskData, memberData, employeeData] = await Promise.all([
+  apiRequest('/api/projects', 'GET', null, currentToken),
+
+  apiRequest(
+    isEmployee ? '/api/tasks/my-tasks' : '/api/tasks',
+    'GET',
+    null,
+    currentToken
+  ),
+
+  apiRequest('/api/team', 'GET', null, currentToken),
+
+  isManagerOrAdmin
+    ? apiRequest('/api/users/employees', 'GET', null, currentToken)
+    : Promise.resolve([])
+])
+
+setProjects(Array.isArray(projectData) ? projectData : [])
+setTasks(Array.isArray(taskData) ? taskData : [])
+setMembers(Array.isArray(memberData) ? memberData : [])
+setEmployees(Array.isArray(employeeData) ? employeeData : [])
+}
 
   useEffect(() => {
     if (!token) return
@@ -115,7 +136,7 @@ function App() {
       setUser(result)
       setSuccess('Welcome to WorkSphere! 🎉')
 
-      await loadData(result.token)
+      await loadData(result.token, result)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -158,28 +179,30 @@ function App() {
     }
   }
 
-  async function addTask(e) {
-    e.preventDefault()
-    setError('')
+ async function addTask(e) {
+  e.preventDefault()
+  setError('')
 
-    try {
-      await apiRequest('/api/tasks', 'POST', {
-        title: taskTitle,
-        status: 'TODO',
-        priority,
-        projectId: Number(taskProject)
-      }, token)
+  try {
+    await apiRequest('/api/tasks', 'POST', {
+      title: taskTitle,
+      status: 'TODO',
+      priority,
+      projectId: Number(taskProject),
+      assignedTo: assignedEmployee ? Number(assignedEmployee) : null
+    }, token)
 
-      setTaskTitle('')
-      setTaskProject('')
-      setPriority('MEDIUM')
-      setShowForm(false)
-      setSuccess('New task added! ⚡')
-      await loadData()
-    } catch (err) {
-      setError(err.message)
-    }
+    setTaskTitle('')
+    setTaskProject('')
+    setAssignedEmployee('')
+    setPriority('MEDIUM')
+    setShowForm(false)
+    setSuccess('New task added! ⚡')
+    await loadData()
+  } catch (err) {
+    setError(err.message)
   }
+}
 
   async function completeTask(task) {
     setError('')
@@ -298,9 +321,29 @@ function App() {
 
   const activeTasks = tasks.filter(t => t.status !== 'COMPLETED')
   const completedTasks = tasks.filter(t => t.status === 'COMPLETED')
-  const progressPercentage = tasks.length === 0
+
+const userRole = user?.role?.toUpperCase()
+
+const isAdmin = userRole === 'ADMIN'
+const isManager = userRole === 'MANAGER'
+const isEmployee = userRole === 'EMPLOYEE'
+
+const canManageProjects = isAdmin || isManager
+const canManageTasks = isAdmin || isManager
+const canManageMembers = isAdmin || isManager
+
+const visiblePages = [
+  'Dashboard',
+  'My Projects',
+  'My Tasks',
+  'Team Members',
+  'Settings'
+]
+
+const progressPercentage = tasks.length === 0
   ? 0
   : Math.round((completedTasks.length / tasks.length) * 100)
+
 
   return (
     <div className="app">
@@ -313,7 +356,7 @@ function App() {
         <p className="nav-heading">WORKSPACE</p>
 
         <nav>
-          {Object.keys(pageIcons).map(page => (
+          {visiblePages.map(page => (
             <p
               key={page}
               className={activePage === page ? 'active' : ''}
@@ -345,11 +388,33 @@ function App() {
         <header className="page-header">
           <div>
             <p className="eyebrow">YOUR WORKSPACE ✨</p>
-            <h1>{pageIcons[activePage]} {activePage}</h1>
-            <p>Welcome back, {user.name}! Let's make today productive. 🌸</p>
+            
+
+<h1>
+  {activePage === 'Dashboard'
+    ? (isAdmin ? '👑 Admin Dashboard' :
+       isManager ? '🚀 Manager Dashboard' :
+       '🌸 Employee Dashboard')
+    : `${pageIcons[activePage]} ${activePage}`}
+</h1>
+
+
+<p>
+  Welcome back, {user.name}!
+  {isAdmin ? ' Manage your entire workspace. 👑' :
+    isManager ? ' Lead your projects and team. 🚀' :
+    ' Focus on your assigned tasks. 🌸'}
+</p>
+
           </div>
 
-          {activePage !== 'Settings' && (
+          {(
+  (activePage === 'Dashboard' || activePage === 'My Projects') && canManageProjects
+) || (
+  activePage === 'My Tasks' && canManageTasks
+) || (
+  activePage === 'Team Members' && canManageMembers
+) ? (
             <button className="primary-button" onClick={() => {
               setShowForm(true)
               setError('')
@@ -358,13 +423,13 @@ function App() {
               + New {activePage === 'My Tasks' ? 'Task' :
                 activePage === 'Team Members' ? 'Member' : 'Project'} ✨
             </button>
-          )}
+          ) : null}
         </header>
 
         {error && <p className="alert error-alert">⚠️ {error}</p>}
         {success && <p className="alert success-alert">🎉 {success}</p>}
 
-        {showForm && (activePage === 'Dashboard' || activePage === 'My Projects') && (
+        {showForm && canManageProjects && (activePage === 'Dashboard' || activePage === 'My Projects') && (
           <form className="project-card form-card" onSubmit={addProject}>
             <h2>✨ Create New Project</h2>
             <input
@@ -383,7 +448,7 @@ function App() {
           </form>
         )}
 
-        {showForm && activePage === 'My Tasks' && (
+        {showForm && canManageTasks && activePage === 'My Tasks' && (
           <form className="project-card form-card" onSubmit={addTask}>
             <h2>⚡ Create New Task</h2>
             <input
@@ -407,12 +472,19 @@ function App() {
               ))}
             </select>
 
-            <label>🔥 Priority</label>
-            <select value={priority} onChange={e => setPriority(e.target.value)}>
-              <option value="HIGH">🔥 High</option>
-              <option value="MEDIUM">⭐ Medium</option>
-              <option value="LOW">🌱 Low</option>
-            </select>
+            <label>👤 Assign Employee</label>
+<select
+  value={assignedEmployee}
+  onChange={e => setAssignedEmployee(e.target.value)}
+>
+  <option value="">Unassigned</option>
+
+  {employees.map(employee => (
+    <option key={employee.userId} value={employee.userId}>
+      {employee.name} ({employee.email})
+    </option>
+  ))}
+</select>
 
             <button className="primary-button" type="submit" disabled={projects.length === 0}>
               ✨ Create Task
@@ -422,7 +494,7 @@ function App() {
           </form>
         )}
 
-        {showForm && activePage === 'Team Members' && (
+        {showForm && canManageMembers && activePage === 'Team Members' && (
           <form className="project-card form-card" onSubmit={addMember}>
             <h2>👥 Add Team Member</h2>
             <input
@@ -455,47 +527,65 @@ function App() {
             <button className="secondary-button" type="button" onClick={() => setShowForm(false)}>Cancel</button>
           </form>
         )}
-
+        
         {activePage === 'Dashboard' && (
           <>
             <section className="welcome-banner">
               <div>
-                <p>YOUR DAILY DOSE OF PRODUCTIVITY 🌈</p>
-                <h2>Make great things happen! 🚀</h2>
-                <span>Every completed task is a step forward. Keep going!</span>
+                
+<p>
+  {isAdmin ? 'ADMIN WORKSPACE 👑' :
+    isManager ? 'MANAGER WORKSPACE 🚀' :
+    'YOUR DAILY WORKSPACE 🌸'}
+</p>
+
+<h2>
+  {isAdmin ? 'Manage Your Entire Workspace!' :
+    isManager ? 'Lead Your Team to Success!' :
+    'Make Progress One Task at a Time!'}
+</h2>
+
+<span>
+  {isAdmin ? 'Monitor projects, tasks and team activity.' :
+    isManager ? 'Organize projects and track your team progress.' :
+    'Complete your assigned tasks and track your progress.'}
+</span>
+
               </div>
               <div className="banner-emoji">🌸✨</div>
             </section>
 
-            <section className="stats">
-              <div className="card stat-purple">
-                <div className="stat-icon">📁</div>
-                <h3>Total Projects</h3>
-                <h2>{projects.length}</h2>
-                <p>Ideas becoming reality ✨</p>
-              </div>
+            
+<section className="stats">
+  <div className="card stat-purple">
+    <div className="stat-icon">📁</div>
+    <h3>{isEmployee ? 'Assigned Projects' : 'Total Projects'}</h3>
+    <h2>{projects.length}</h2>
+    <p>{isEmployee ? 'Your project workspace ✨' : 'Ideas becoming reality ✨'}</p>
+  </div>
 
-              <div className="card stat-pink">
-                <div className="stat-icon">⚡</div>
-                <h3>Active Tasks</h3>
-                <h2>{activeTasks.length}</h2>
-                <p>Keep the momentum! 🚀</p>
-              </div>
+  <div className="card stat-pink">
+    <div className="stat-icon">⚡</div>
+    <h3>{isEmployee ? 'My Active Tasks' : 'Active Tasks'}</h3>
+    <h2>{activeTasks.length}</h2>
+    <p>Keep the momentum! 🚀</p>
+  </div>
 
-              <div className="card stat-orange">
-                <div className="stat-icon">🏆</div>
-                <h3>Completed Tasks</h3>
-                <h2>{completedTasks.length}</h2>
-                <p>Look at your progress! 🎉</p>
-              </div>
+  <div className="card stat-orange">
+    <div className="stat-icon">🏆</div>
+    <h3>Completed Tasks</h3>
+    <h2>{completedTasks.length}</h2>
+    <p>Look at your progress! 🎉</p>
+  </div>
 
-              <div className="card stat-teal">
-                <div className="stat-icon">👥</div>
-                <h3>Team Members</h3>
-                <h2>{members.length}</h2>
-                <p>Better together! 💫</p>
-              </div>
-            </section>
+  <div className="card stat-teal">
+    <div className="stat-icon">👥</div>
+    <h3>Team Members</h3>
+    <h2>{members.length}</h2>
+    <p>Better together! 💫</p>
+  </div>
+</section>
+
             <section className="progress-card">
   <div className="section-heading">
     <div>
@@ -518,25 +608,39 @@ function App() {
 </section>
 
             <section className="projects">
-              <div className="section-heading">
-                <div>
-                  <h2>📂 Recent Projects</h2>
-                  <p>Your latest workspace activity</p>
-                </div>
-                <span>✨ {projects.length} projects</span>
-              </div>
+              
+          
+<div className="section-header">
+  <div>
+    <h2>{isEmployee ? '📂 My Assigned Projects' : '📂 Recent Projects'}</h2>
+    <p>
+      {isEmployee
+        ? 'Projects assigned to you'
+        : 'Your latest workspace activity'}
+    </p>
+  </div>
+  <span>✨ {projects.length} projects</span>
+</div>
 
-              {projects.slice(-3).map(project => (
-                <div className="project-card" key={project.projectId}>
-                  <h3>🎯 {project.projectName}</h3>
-                  <p>{statusIcons[project.status] || '📌'} Status: {project.status}</p>
-                  <p>👤 Owner ID: {project.ownerId ?? 'Not assigned'}</p>
-                </div>
-              ))}
-              {projects.length === 0 && <p>🌱 No projects yet. Create your first project!</p>}
-            </section>
-          </>
+{projects.slice(-3).map(project => (
+  <div className="project-card" key={project.projectId}>
+    <h3>🎯 {project.projectName}</h3>
+    <p>{statusIcons[project.status] || '📌'} Status: {project.status}</p>
+    <p>👤 Owner ID: {project.ownerId ?? 'Not assigned'}</p>
+  </div>
+))}
+
+{projects.length === 0 && (
+  <p>
+    {isEmployee
+      ? '🌱 No projects have been assigned to you yet.'
+      : '🌱 No projects yet. Create your first project!'}
+  </p>
+)}
+</section>
+</>
         )}
+
 
         {activePage === 'My Projects' && (
           <section className="projects">
@@ -566,43 +670,61 @@ function App() {
           </section>
         )}
 
-        {activePage === 'My Tasks' && (
-          <section className="projects">
-            <div className="section-heading">
-              <div>
-                <h2>⚡ All Tasks</h2>
-                <p>One task at a time, one win at a time!</p>
-              </div>
-              <span>✨ {tasks.length} tasks</span>
-            </div>
+   
+{activePage === 'My Tasks' && (
+  <section className="projects">
+    <div className="section-heading">
+      <div>
+        <h2>{isEmployee ? '⚡ My Assigned Tasks' : '⚡ All Tasks'}</h2>
+        <p>
+          {isEmployee
+            ? 'Your tasks, your progress!'
+            : 'One task at a time, one win at a time!'}
+        </p>
+      </div>
+      <span>✨ {tasks.length} tasks</span>
+    </div>
 
-            {tasks.map(task => (
-              <div className="project-card" key={task.taskId}>
-                <h3>✏️ {task.title}</h3>
-                <p>
-  Priority:
-  <span className={`status-badge ${getBadgeClass(task.priority)}`}>
-    {statusIcons[task.priority] || '⭐'} {task.priority}
-  </span>
-</p>
+    {tasks.map(task => (
+      <div className="project-card" key={task.taskId}>
+        <h3>✏️ {task.title}</h3>
 
-<p>
-  Status:
-  <span className={`status-badge ${getBadgeClass(task.status)}`}>
-    {statusIcons[task.status] || '📌'} {task.status}
-  </span>
-</p>
-                <p>📁 Project ID: {task.projectId}</p>
-                {task.status !== 'COMPLETED' && (
-                  <button className="primary-button" onClick={() => completeTask(task)}>
-                    🏆 Mark Completed
-                  </button>
-                )}
-              </div>
-            ))}
-            {tasks.length === 0 && <p>🌱 No tasks available. Add your first task!</p>}
-          </section>
+        <p>
+          Priority:
+          <span className={`status-badge ${getBadgeClass(task.priority)}`}>
+            {statusIcons[task.priority] || '⭐'} {task.priority}
+          </span>
+        </p>
+
+        <p>
+          Status:
+          <span className={`status-badge ${getBadgeClass(task.status)}`}>
+            {statusIcons[task.status] || '📌'} {task.status}
+          </span>
+        </p>
+
+        <p>📁 Project ID: {task.projectId}</p>
+
+        {task.status !== 'COMPLETED' && (
+          <button
+            className="primary-button"
+            onClick={() => completeTask(task)}
+          >
+            🏆 Mark Completed
+          </button>
         )}
+      </div>
+    ))}
+
+    {tasks.length === 0 && (
+      <p>
+        {isEmployee
+          ? '🌱 No tasks have been assigned to you yet.'
+          : '🌱 No tasks available. Add your first task!'}
+      </p>
+    )}
+  </section>
+)}
 
         {activePage === 'Team Members' && (
           <section className="projects">

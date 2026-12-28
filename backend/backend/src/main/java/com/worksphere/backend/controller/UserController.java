@@ -3,34 +3,43 @@ package com.worksphere.backend.controller;
 
 import java.util.List;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.worksphere.backend.entity.User;
-import com.worksphere.backend.service.UserService;
+import com.worksphere.backend.repository.UserRepository;
 
 @RestController
 @RequestMapping("/api/users")
 @CrossOrigin(origins = "http://localhost:5173")
 public class UserController {
 
-    private final UserService userService;
+    private final UserRepository userRepository;
 
-    public UserController(UserService userService) {
-        this.userService = userService;
+    public UserController(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
-    @PostMapping
-    public User createUser(@RequestBody User user) {
-        return userService.createUser(user);
+    @GetMapping("/employees")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    public List<EmployeeOption> getEmployees() {
+
+        return userRepository.findAll()
+                .stream()
+                .filter(user -> "EMPLOYEE".equalsIgnoreCase(user.getRole()))
+                .map(user -> new EmployeeOption(
+                        user.getUserId(),
+                        user.getName(),
+                        user.getEmail()
+                ))
+                .toList();
     }
 
-    @GetMapping
-    public List<User> getAllUsers() {
-        return userService.getAllUsers();
-    }
+    public record EmployeeOption(
+            Long userId,
+            String name,
+            String email
+    ) {}
 }
