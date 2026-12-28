@@ -1,247 +1,199 @@
-# WorkSphere – Enterprise Project & Task Management System
+# WorkSphere – Project Management System
 
-<p align="center">
-  <b>A Centralized Platform for Project Planning, Task Management and Team Collaboration</b>
-</p>
+WorkSphere is a full-stack project management application designed to help users manage projects, track tasks, and organize team members through a centralized dashboard.
 
----
+## Features
 
-## 1. Project Overview
+- User Registration and Login
+- JWT-based Authentication
+- Interactive Dashboard
+- Project Creation and Management
+- Task Creation and Status Tracking
+- Task Priority Management
+- Team Member Management
+- MySQL Database Integration
+- RESTful API Architecture
 
-WorkSphere is a Full Stack Web-Based Enterprise Project and Task Management System developed as part of the ReadyNest Corp Winter Internship 2026-27.
+## Technology Stack
 
-The main purpose of WorkSphere is to provide organizations with a centralized platform to plan projects, manage teams, assign tasks, monitor progress and improve collaboration between employees and managers.
-
-The system provides different functionalities according to three user roles: Admin, Manager and Employee.
-
-WorkSphere aims to simplify project management by bringing project information, task assignments and progress tracking together in one application.
-
-## 2. Problem Statement
-
-In many organizations, project activities and employee tasks are managed through spreadsheets, emails and different communication platforms.
-
-This creates several challenges:
-
-- Difficulty tracking project progress.
-- Lack of centralized task management.
-- Confusion regarding employee responsibilities.
-- Delays in task completion.
-- Difficulty monitoring pending and completed work.
-- Inefficient communication between team members.
-
-WorkSphere aims to address these challenges by developing a centralized project management platform where teams can organize projects, assign responsibilities and monitor work progress.
-
-## 3. Project Objectives
-
-The main objectives of WorkSphere are:
-
-1. To develop a centralized project management platform.
-2. To provide role-based access for different users.
-3. To simplify task creation and assignment.
-4. To track tasks through a Kanban board.
-5. To provide a dashboard with project statistics.
-6. To improve communication and collaboration within teams.
-7. To generate useful project progress reports.
-
-## 4. User Roles and Responsibilities
-
-### Admin
-
-The Admin is responsible for managing the overall system.
-
-Responsibilities:
-- Manage user accounts.
-- Create and manage user roles.
-- Monitor organizational projects.
-- Maintain overall system administration.
-
-### Manager
-
-The Manager is responsible for handling projects and team activities.
-
-Responsibilities:
-- Create and manage projects.
-- Assign tasks to employees.
-- Set task priorities and deadlines.
-- Monitor task progress.
-- Review project completion status.
-
-### Employee
-
-The Employee is responsible for completing assigned work.
-
-Responsibilities:
-- View assigned tasks.
-- Check task descriptions and deadlines.
-- Update task status.
-- View project information.
-- Track personal work progress.
-
-## 5. Key Features
-
-### 5.1 User Authentication
-- User login system.
-- Role-based access control.
-- Secure authentication.
-
-### 5.2 Dashboard
-- Total projects.
-- Total open tasks.
-- Completed tasks.
-- Project progress overview.
-
-### 5.3 Project Management
-- Create new projects.
-- View project details.
-- Update project information.
-- Monitor project progress.
-
-### 5.4 Task Management
-- Create tasks.
-- Assign tasks to employees.
-- Set deadlines and priorities.
-- Update task information.
-
-### 5.5 Kanban Board
-
-The Kanban board provides a visual representation of task progress through three columns:
-
-- To Do – Tasks that are waiting to be started.
-- In Progress – Tasks currently being worked on.
-- Done – Tasks that have been completed.
-
-### 5.6 Reports
-- Project progress reports.
-- Task completion overview.
-- Pending task information.
-- Team activity overview.
-
-## 6. Technology Stack
-
-| Category | Technology |
+| Layer | Technologies |
 |---|---|
-| Frontend | React.js, HTML, CSS, JavaScript |
+| Frontend | React.js, Vite, CSS |
 | Backend | Java, Spring Boot |
+| Security | Spring Security, JWT |
 | Database | MySQL |
-| API Architecture | REST API |
-| API Testing | Postman |
-| Version Control | Git |
-| Code Hosting | GitHub |
-| Code Editor | Visual Studio Code |
+| Build Tool | Maven |
+| Version Control | Git, GitHub |
 
-## 7. Proposed System Architecture
-
-WorkSphere follows a three-layer application architecture.
-
-### Presentation Layer
-The frontend is developed using React.js. It provides the user interface for login, dashboard, projects, tasks and reports.
-
-### Application Layer
-The backend is developed using Java and Spring Boot. It handles business logic, authentication, project operations and task management.
-
-### Database Layer
-MySQL is used to store user details, project information, task records and other application data.
-
-**Application Flow:**
-
-React Frontend → Spring Boot REST APIs → MySQL Database
-
-## 8. Database Design – Planned Tables
-
-The database will contain the following main tables:
-
-| Table | Purpose |
-|---|---|
-| Users | Stores user details and roles |
-| Projects | Stores project information |
-| Tasks | Stores task details and status |
-| Project_Members | Connects users with projects |
-
-### Users
-Stores information such as user ID, name, email, password and role.
-
-### Projects
-Stores project ID, project name, description, start date and project status.
-
-### Tasks
-Stores task ID, title, description, assigned employee, priority, deadline and task status.
-
-### Project_Members
-Maintains the relationship between projects and their team members.
-
-*The final database schema and relationships will be implemented during development.*
-
-## 9. Project Structure
+## Project Architecture
 
 ```text
-worksphere-project-management/
-│
-├── README.md
-│
-├── docs/
-│   └── Project-Planning.md
+WorkSphere/
+├── backend/
+│   └── backend/
+│       ├── src/main/java/
+│       │   └── com/worksphere/backend/
+│       │       ├── config/
+│       │       ├── controller/
+│       │       ├── dto/
+│       │       ├── entity/
+│       │       ├── exception/
+│       │       ├── filter/
+│       │       ├── project/
+│       │       ├── repository/
+│       │       ├── service/
+│       │       ├── task/
+│       │       └── team/
+│       └── pom.xml
 │
 ├── frontend/
-│   └── React application
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   └── api.js
+│   └── package.json
 │
-└── backend/
-    └── Spring Boot application
+└── README.md
 ```
 
-## 10. Development Roadmap
+## Database Design – ER Diagram
 
-The project will be developed in the following stages:
+```mermaid
+erDiagram
+    USER ||--o{ PROJECT : owns
+    PROJECT ||--o{ TASK : contains
+    USER o|--o{ TASK : assigned_to
 
-- [ ] Project Planning and Documentation
-- [ ] Development Environment and GitHub Setup
-- [ ] UI Wireframes and Database Design
-- [ ] Frontend Prototype
-- [ ] First REST API
-- [ ] Backend and Frontend Integration
-- [ ] Testing and Bug Fixes
-- [ ] Deployment
+    USER {
+        BIGINT user_id PK
+        VARCHAR name
+        VARCHAR email
+        VARCHAR password
+        VARCHAR role
+    }
 
-## 11. Future Scope
+    PROJECT {
+        BIGINT project_id PK
+        VARCHAR project_name
+        VARCHAR description
+        VARCHAR status
+        BIGINT owner_id FK
+    }
 
-Future improvements may include:
+    TASK {
+        BIGINT task_id PK
+        VARCHAR title
+        VARCHAR description
+        VARCHAR status
+        VARCHAR priority
+        DATE due_date
+        BIGINT project_id FK
+        BIGINT assigned_to FK
+    }
 
-- Email notifications for task assignments.
-- File attachments for projects and tasks.
-- Real-time team collaboration.
-- Advanced project analytics.
-- Task comments and activity history.
-- Calendar-based task scheduling.
+    TEAM_MEMBER {
+        BIGINT member_id PK
+        VARCHAR name
+        VARCHAR email
+        VARCHAR role
+        VARCHAR department
+    }
+```
 
-## 12. Installation and Execution
+## Installation and Setup
 
-Installation instructions will be added after frontend and backend development.
+### Prerequisites
 
-The application will require:
+- Java JDK
+- Node.js and npm
+- MySQL Server
+- Git
 
-- Node.js and npm for the React frontend.
-- Java JDK and Maven for the Spring Boot backend.
-- MySQL Server for database management.
+### 1. Clone Repository
 
-Detailed setup and execution commands will be documented as the application develops.
+```bash
+git clone https://github.com/snehasinghindia88-sudo/Worksphere-project-management.git
+cd Worksphere-project-management
+```
 
-## 13. Project Status
+### 2. Database Setup
 
-**Current Status:** Initial Planning and Documentation
+Create the MySQL database:
 
-This project is currently under development.
+```sql
+CREATE DATABASE worksphere_db;
+```
 
-## 14. Internship Information
+Configure database credentials using environment variables:
 
-- Organization: ReadyNest Corp
-- Internship: Winter Internship 2026-27
-- Domain: Full Stack Development
-- Project Name: WorkSphere
-- Project Type: Enterprise Project and Task Management System
+- `DB_URL`
+- `DB_USERNAME`
+- `DB_PASSWORD`
 
----
+The application uses Spring JPA to manage database tables.
+
+### 3. Run Backend
+
+Open terminal:
+
+```bash
+cd backend/backend
+.\mvnw.cmd spring-boot:run
+```
+
+Backend runs at:
+
+`http://localhost:8080`
+
+### 4. Run Frontend
+
+Open another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend runs at:
+
+`http://localhost:5173`
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Register user |
+| POST | `/api/auth/login` | User login |
+| GET | `/api/projects` | Get projects |
+| POST | `/api/projects` | Create project |
+| GET | `/api/tasks` | Get tasks |
+| POST | `/api/tasks` | Create task |
+| PUT | `/api/tasks/{id}` | Update task |
+| GET | `/api/team` | Get team members |
+| POST | `/api/team` | Add team member |
+
+Project and task APIs also support their implemented update/delete operations.
+
+## Security
+
+- Spring Security
+- JWT token-based authentication
+- Password hashing using BCrypt
+- Protected REST API endpoints
+
+## Future Enhancements
+
+- Project and task editing interface
+- Delete operations in the frontend
+- Advanced reporting and analytics
+- Role-based access control improvements
+- Cloud deployment
 
 ## Author
 
-Developed as part of the ReadyNest Corp Full Stack Development Internship.
+Developed as a full-stack project management application.
 
-**WorkSphere – Learn. Build. Innovate.**
+## License
+
+This project is available for educational and portfolio purposes.
