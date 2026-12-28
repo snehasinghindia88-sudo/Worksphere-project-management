@@ -65,4 +65,7 @@ public class User {
     public void setRole(String role) {
         this.role = role;
     }
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @jakarta.persistence.OneToMany(mappedBy = "assignedUser")
+    private java.util.List<com.worksphere.backend.task.Task> assignedTasks;
 }
