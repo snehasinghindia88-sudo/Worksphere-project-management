@@ -2,6 +2,12 @@
 
 WorkSphere is a full-stack project management application designed to help users manage projects, track tasks, and organize team members through a centralized dashboard.
 
+## Live Demo
+
+- **Frontend:** https://worksphere-frontend-delta.vercel.app
+- **Backend:** https://worksphere-project-management.onrender.com
+- **GitHub Repository:** https://github.com/snehasinghindia88-sudo/Worksphere-project-management
+
 ## Features
 
 - User Registration and Login
@@ -24,6 +30,7 @@ WorkSphere is a full-stack project management application designed to help users
 | Database | MySQL |
 | Build Tool | Maven |
 | Version Control | Git, GitHub |
+| Deployment | Vercel, Render |
 
 ## Project Architecture
 
@@ -42,61 +49,39 @@ WorkSphere/
 │       │       ├── project/
 │       │       ├── repository/
 │       │       ├── service/
-│       │       ├── task/
-│       │       └── team/
+│       │       └── task/
 │       └── pom.xml
-│
 ├── frontend/
 │   ├── src/
 │   │   ├── App.jsx
 │   │   ├── App.css
 │   │   └── api.js
 │   └── package.json
-│
 └── README.md
 ```
 
 ## Database Design – ER Diagram
 
+The following is a conceptual overview of the main application entities.
+
 ```mermaid
 erDiagram
-    USER ||--o{ PROJECT : owns
+    USER ||--o{ PROJECT : manages
     PROJECT ||--o{ TASK : contains
-    USER o|--o{ TASK : assigned_to
+    USER ||--o{ TASK : handles
+    USER ||--o{ TEAM_MEMBER : manages
 
     USER {
-        BIGINT user_id PK
-        VARCHAR name
-        VARCHAR email
-        VARCHAR password
-        VARCHAR role
+        Long id
     }
-
     PROJECT {
-        BIGINT project_id PK
-        VARCHAR project_name
-        VARCHAR description
-        VARCHAR status
-        BIGINT owner_id FK
+        Long id
     }
-
     TASK {
-        BIGINT task_id PK
-        VARCHAR title
-        VARCHAR description
-        VARCHAR status
-        VARCHAR priority
-        DATE due_date
-        BIGINT project_id FK
-        BIGINT assigned_to FK
+        Long id
     }
-
     TEAM_MEMBER {
-        BIGINT member_id PK
-        VARCHAR name
-        VARCHAR email
-        VARCHAR role
-        VARCHAR department
+        Long id
     }
 ```
 
@@ -104,7 +89,7 @@ erDiagram
 
 ### Prerequisites
 
-- Java JDK
+- Java JDK 21
 - Node.js and npm
 - MySQL Server
 - Git
@@ -184,11 +169,16 @@ Project and task APIs also support their implemented update/delete operations.
 
 ## Future Enhancements
 
-- Project and task editing interface
-- Delete operations in the frontend
 - Advanced reporting and analytics
 - Role-based access control improvements
-- Cloud deployment
+- Enhanced project and task management
+- Team collaboration features
+
+## Deployment
+
+- Frontend deployed using Vercel.
+- Backend deployed using Render.
+- MySQL database hosted on TiDB Cloud.
 
 ## Author
 
