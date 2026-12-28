@@ -13,7 +13,6 @@ import com.worksphere.backend.project.Project;
 import com.worksphere.backend.repository.ProjectRepository;
 import com.worksphere.backend.repository.TaskRepository;
 import com.worksphere.backend.repository.UserRepository;
-import com.worksphere.backend.security.CurrentUserService;
 import com.worksphere.backend.task.Task;
 
 @Service
@@ -22,18 +21,15 @@ public class TaskService {
     private final TaskRepository taskRepository;
     private final ProjectRepository projectRepository;
     private final UserRepository userRepository;
-    private final CurrentUserService currentUserService;
 
-   public TaskService(
-        TaskRepository taskRepository,
-        ProjectRepository projectRepository,
-        UserRepository userRepository,
-        CurrentUserService currentUserService) {
+    public TaskService(
+            TaskRepository taskRepository,
+            ProjectRepository projectRepository,
+            UserRepository userRepository) {
 
         this.taskRepository = taskRepository;
         this.projectRepository = projectRepository;
         this.userRepository = userRepository;
-        this.currentUserService = currentUserService;
     }
 
     private void validateRelationships(Task task) {
@@ -70,15 +66,10 @@ public class TaskService {
         validateRelationships(task);
         return taskRepository.save(task);
     }
+
     public List<Task> getAllTasks() {
-    return taskRepository.findAll();
-}
-
-    public List<Task> getMyTasks() {
-    Long userId = currentUserService.getCurrentUser().getUserId();
-
-    return taskRepository.findByAssignedUserUserId(userId);
-}
+        return taskRepository.findAll();
+    }
 
     public Task getTaskById(Long id) {
         return taskRepository.findById(id)
@@ -86,36 +77,10 @@ public class TaskService {
                         new RuntimeException("Task not found with ID: " + id));
     }
 
-    
-@Transactional
-public Task updateTask(Long id, Task updatedTask) {
+    @Transactional
+    public Task updateTask(Long id, Task updatedTask) {
 
-    Task existingTask = getTaskById(id);
-
-    User currentUser = currentUserService.getCurrentUser();
-    String role = currentUser.getRole();
-
-    // EMPLOYEE: Only update own assigned task status
-    if ("EMPLOYEE".equalsIgnoreCase(role)) {
-
-        if (existingTask.getAssignedUser() == null ||
-                !existingTask.getAssignedUser().getUserId()
-                        .equals(currentUser.getUserId())) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "You can only update your assigned tasks"
-            );
-        }
-
-        existingTask.setStatus(updatedTask.getStatus());
-
-        return taskRepository.save(existingTask);
-    }
-
-    // ADMIN and MANAGER: Full task management
-    if ("ADMIN".equalsIgnoreCase(role) ||
-            "MANAGER".equalsIgnoreCase(role)) {
+        Task existingTask = getTaskById(id);
 
         existingTask.setTitle(updatedTask.getTitle());
         existingTask.setDescription(updatedTask.getDescription());
@@ -130,17 +95,6 @@ public Task updateTask(Long id, Task updatedTask) {
 
         return taskRepository.save(existingTask);
     }
-
-    throw new ResponseStatusException(
-            HttpStatus.FORBIDDEN,
-            "You are not allowed to update tasks"
-    );
-}
-
-
-        
-
-       
 
     public void deleteTask(Long id) {
         Task task = getTaskById(id);

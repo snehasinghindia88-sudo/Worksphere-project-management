@@ -2,7 +2,6 @@ package com.worksphere.backend.controller;
 
 import java.util.List;
 
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,28 +28,22 @@ public class ProjectController {
         this.projectService = projectService;
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-
-
     @PostMapping
     public Project createProject(@Valid @RequestBody Project project) {
         return projectService.createProject(project);
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'EMPLOYEE')")
     public List<Project> getAllProjects() {
         return projectService.getAllProjects();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'EMPLOYEE')")
     public Project getProjectById(@PathVariable Long id) {
         return projectService.getProjectById(id);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public Project updateProject(
             @PathVariable Long id,
             @Valid @RequestBody Project project) {
@@ -58,7 +51,6 @@ public class ProjectController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
     public String deleteProject(@PathVariable Long id) {
         projectService.deleteProject(id);
         return "Project deleted successfully!";
