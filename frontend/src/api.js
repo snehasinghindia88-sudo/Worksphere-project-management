@@ -32,5 +32,12 @@ export async function apiRequest(path, method = 'GET', body = null, token = null
   if (response.status === 204) return null;
 
   const text = await response.text();
-  return text ? JSON.parse(text) : null;
+
+if (!text) return null;
+
+try {
+  return JSON.parse(text);
+} catch {
+  return text;
+}
 }
