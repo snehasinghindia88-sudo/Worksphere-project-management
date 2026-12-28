@@ -59,11 +59,14 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
+        
+configuration.setAllowedOrigins(
         Arrays.asList(
                 "http://localhost:5173",
-                "https://worksphere-frontend-1lsoxofbo-eco-connect5.vercel.app"
+                "https://worksphere-frontend-1lsoxofbo-eco-connect5.vercel.app",
+                "https://worksphere-project-management.vercel.app"
         ));
+
         configuration.setAllowedMethods(
                 Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
 
