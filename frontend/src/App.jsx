@@ -56,6 +56,7 @@ function App() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [showForm, setShowForm] = useState(false)
+  const [showLanding, setShowLanding] = useState(true)
 
   const [projects, setProjects] = useState([])
   const [tasks, setTasks] = useState([])
@@ -157,6 +158,25 @@ function App() {
       setError(err.message)
     }
   }
+  async function deleteProject(projectId) {
+  const confirmDelete = window.confirm(
+    'Are you sure you want to delete this project?'
+  )
+
+  if (!confirmDelete) return
+
+  setError('')
+  setSuccess('')
+
+  try {
+    await apiRequest(`/api/projects/${projectId}`, 'DELETE', null, token)
+
+    setSuccess('Project deleted successfully! 🗑️')
+    await loadData()
+  } catch (err) {
+    setError(err.message)
+  }
+}
 
   async function addTask(e) {
     e.preventDefault()
@@ -223,7 +243,112 @@ function App() {
       setError(err.message)
     }
   }
+if (showLanding && !token) {
+  return (
+    <div className="landing-page">
 
+      <nav className="landing-navbar">
+        <h2>🌈 WorkSphere</h2>
+        <div>
+          <a href="#about">About</a>
+          <a href="#features">Features</a>
+          <button onClick={() => {
+            setAuthMode('login')
+            setShowLanding(false)
+          }}>Sign In</button>
+          <button className="landing-join" onClick={() => {
+            setAuthMode('register')
+            setShowLanding(false)
+          }}>Create Account ✨</button>
+        </div>
+      </nav>
+
+      <section className="landing-hero" id="about">
+        <span className="landing-tag">✨ YOUR DREAM WORKSPACE</span>
+        <h1>Every project, task and team in one place.</h1>
+        <p>
+          Plan better. Work smarter. Grow together.
+          Make teamwork simple, organised and fun!
+        </p>
+
+        <button onClick={() => {
+          setAuthMode('register')
+          setShowLanding(false)
+        }}>
+          Create Your Account 🚀
+        </button>
+
+        <button className="landing-login" onClick={() => {
+          setAuthMode('login')
+          setShowLanding(false)
+        }}>
+          Sign In →
+        </button>
+      </section>
+
+      <section className="landing-board">
+        <h2>📋 Your Workspace, Your Way</h2>
+        <p>Keep your whole team on track!</p>
+
+        <div className="landing-columns">
+          <div className="landing-column todo">
+            <h3>📝 To Do</h3>
+            <p>Plan new ideas</p>
+            <p>Prepare project tasks</p>
+          </div>
+
+          <div className="landing-column progress">
+            <h3>🚀 In Progress</h3>
+            <p>Work on projects</p>
+            <p>Collaborate together</p>
+          </div>
+
+          <div className="landing-column done">
+            <h3>🏆 Done</h3>
+            <p>Complete your tasks</p>
+            <p>Celebrate achievements</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="landing-features" id="features">
+        <h2>💜 Key Features</h2>
+        <p>Everything you need to work better together.</p>
+
+        <div className="landing-feature-grid">
+          <div>📁 <h3>Project Management</h3>
+            <p>Organise all your projects in one place.</p>
+          </div>
+          <div>⚡ <h3>Task Tracking</h3>
+            <p>Manage tasks and track their progress.</p>
+          </div>
+          <div>👥 <h3>Team Collaboration</h3>
+            <p>Bring your team together.</p>
+          </div>
+          <div>📊 <h3>Progress Tracking</h3>
+            <p>See your team's achievements.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="landing-bottom">
+        <h2>Ready to make great things happen? 🌸</h2>
+        <p>Keep your whole team organised with WorkSphere.</p>
+        <button onClick={() => {
+          setAuthMode('register')
+          setShowLanding(false)
+        }}>
+          Get Started — It's Free ✨
+        </button>
+      </section>
+
+      <footer className="landing-footer">
+        Made with 💜 for better teamwork · WorkSphere
+      </footer>
+
+    </div>
+  )
+}
   if (!token || !user) {
     return (
       <main className="auth-page">
@@ -560,6 +685,13 @@ function App() {
 </p>
                 
                 <p>👤 Owner ID: {project.ownerId ?? 'Not assigned'}</p>
+                 <button
+      className="secondary-button"
+      type="button"
+      onClick={() => deleteProject(project.projectId)}
+    >
+      🗑️ Delete Project
+    </button>
               </div>
             ))}
             {projects.length === 0 && <p>🌱 No projects available.</p>}
